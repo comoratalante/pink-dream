@@ -3,119 +3,172 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pink Dream ♡</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Розовая мечта 🌹</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Montserrat:wght@400;500&display=swap" rel="stylesheet">
 
 <style>
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  min-height: 100vh;
-  background: linear-gradient(145deg,#fff1f6,#f9c9dc,#fcecf3);
-  font-family: 'Montserrat', sans-serif;
-  color: #88516b;
-  overflow-x: hidden;
-}
-
-.app {
-  max-width: 430px;
-  margin: auto;
-  padding: 45px 22px;
+  background: linear-gradient(145deg,#fff0f6,#f5bdd5,#fce9f1);
+  color: #92516e;
+  font-family: Arial, sans-serif;
   text-align: center;
 }
 
-.top {
-  font-size: 13px;
-  letter-spacing: 4px;
-  margin-bottom: 35px;
+.home {
+  min-height: 100vh;
+  padding: 45px 20px;
 }
 
 .flower {
-  font-size: 95px;
-  animation: float 3s ease-in-out infinite;
+  font-size: 85px;
+  animation: float 3s infinite ease-in-out;
 }
 
 h1 {
-  font-family: 'Playfair Display', serif;
-  font-size: 42px;
-  margin: 15px 0;
+  font-family: Georgia,serif;
+  font-size: 43px;
   color: #a64e79;
 }
 
-.subtitle {
-  font-size: 13px;
-  line-height: 1.8;
+p {
+  line-height: 1.7;
 }
 
 .card {
-  margin-top: 35px;
-  padding: 27px 20px;
-  background: rgba(255,255,255,.55);
-  border: 1px solid rgba(255,255,255,.8);
+  margin: 35px auto;
+  padding: 30px 20px;
+  max-width: 430px;
   border-radius: 28px;
+  background: #ffffffa6;
+  border: 1px solid white;
   box-shadow: 0 12px 35px #c87d9d25;
 }
 
 button {
-  border: none;
-  background: linear-gradient(120deg,#eaa0bd,#d77ca3);
-  color: white;
-  padding: 16px;
-  width: 100%;
+  border: 0;
   border-radius: 18px;
+  padding: 17px 20px;
+  width: 100%;
+  color: white;
+  background: linear-gradient(120deg,#ed9cbd,#d65b98);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:active {
+  transform: scale(.97);
+}
+
+#roseScreen {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: #030006;
+  color: white;
+  overflow: hidden;
+}
+
+#roseScreen.active {
+  display: block;
+}
+
+#roseCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.close {
+  position: absolute;
+  top: 35px;
+  right: 20px;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  background: #ffffff20;
+  border: 1px solid #ffffff50;
+  font-size: 25px;
+  z-index: 2;
+}
+
+.roseTitle {
+  position: absolute;
+  top: 12%;
+  width: 100%;
+  padding: 0 15px;
+  font-family: Georgia,serif;
+  font-size: 25px;
+  color: #ff9ac9;
+  text-shadow: 0 0 15px #ff278b;
+  pointer-events: none;
+}
+
+.roseBottom {
+  position: absolute;
+  bottom: 9%;
+  width: 100%;
   font-size: 15px;
-  margin-top: 15px;
-}
-
-button:active { transform: scale(.97); }
-
-#message {
-  margin-top: 18px;
-  font-size: 14px;
-}
-
-.footer {
-  margin-top: 40px;
-  font-size: 12px;
   letter-spacing: 2px;
+  color: #ffc1dc;
+  text-shadow: 0 0 12px #ff278b;
+  pointer-events: none;
 }
 
 @keyframes float {
-  0%,100% { transform: translateY(0); }
-  50% { transform: translateY(-13px); }
+  50% { transform: translateY(-12px); }
 }
 </style>
 </head>
 
 <body>
-<div class="app">
-  <div class="top">♡ WELCOME TO MY WORLD ♡</div>
+
+<div class="home">
+  <p>♡ ДОБРО ПОЖАЛОВАТЬ В МОЙ МИР ♡</p>
 
   <div class="flower">🌷</div>
 
-  <h1>Pink Dream</h1>
+  <h1>Розовая мечта</h1>
 
-  <p class="subtitle">
-    A little place full of beauty,<br>
-    flowers and lovely moments ♡
+  <p>
+    Маленький мир красоты,<br>
+    цветов и приятных моментов ♡
   </p>
 
   <div class="card">
-    <div style="font-size:30px">🎀</div>
-    <h3>Привет, прекрасный мир!</h3>
-    <p class="subtitle">
-      Здесь начинается твоя маленькая история.
-    </p>
-    <button onclick="showMessage()">
-      Открыть моё настроение ♡
+    <div style="font-size:38px">🎀</div>
+
+    <h3 id="greeting">Привет, прекрасный мир!</h3>
+
+    <p>Здесь начинается твоя маленькая история.</p>
+
+    <button onclick="openRose()">
+      🌹 Открыть моё настроение
     </button>
-    <div id="message"></div>
   </div>
 
-  <div class="footer">MADE WITH LOVE ♡</div>
+  <p>СОЗДАНО С ЛЮБОВЬЮ ♡</p>
+</div>
+
+<div id="roseScreen">
+
+  <button class="close" onclick="closeRose()">×</button>
+
+  <div class="roseTitle">
+    Маленькое послание для тебя ♡
+  </div>
+
+  <canvas id="roseCanvas"></canvas>
+
+  <div class="roseBottom">
+    ТЫ ДОСТОЙНА СЧАСТЬЯ ♡
+  </div>
+
 </div>
 
 <script>
@@ -123,12 +176,147 @@ const tg = window.Telegram.WebApp;
 tg.ready();
 tg.expand();
 
-function showMessage() {
-  const name = tg.initDataUnsafe?.user?.first_name;
-  document.getElementById("message").textContent =
-    "Добро пожаловать" +
-    (name ? ", " + name : "") + "! 🎀🌸";
+const name = tg.initDataUnsafe?.user?.first_name;
+
+if (name) {
+  document.getElementById("greeting").textContent =
+    "Привет, " + name + "! 🎀";
 }
+
+const screen = document.getElementById("roseScreen");
+const canvas = document.getElementById("roseCanvas");
+const ctx = canvas.getContext("2d");
+
+let particles = [];
+let animationId;
+let started = false;
+
+const words = [
+  "Я РЯДОМ ♡",
+  "ТЫ ОСОБЕННАЯ",
+  "ВСЁ БУДЕТ ХОРОШО",
+  "ТЫ ДОСТОЙНА СЧАСТЬЯ",
+  "НЕ ПЕРЕСТАВАЙ МЕЧТАТЬ"
+];
+
+function makeRose() {
+  particles = [];
+
+  const w = canvas.width;
+  const h = canvas.height;
+
+  const cx = w / 2;
+  const cy = h * 0.53;
+  const scale = Math.min(w * 0.38, h * 0.25);
+
+  // Создаём силуэт цветка из множества букв.
+  for (let i = 0; i < 1800; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const distance = Math.sqrt(Math.random());
+
+    const edge =
+      0.70 +
+      0.19 * Math.cos(5 * angle) +
+      0.07 * Math.cos(10 * angle);
+
+    if (distance > edge) continue;
+
+    const r = distance * scale;
+
+    particles.push({
+      x: cx + Math.cos(angle) * r,
+      y: cy + Math.sin(angle) * r,
+      word: words[Math.floor(Math.random() * words.length)],
+      size: 5 + Math.random() * 4,
+      phase: Math.random() * 6.28,
+      speed: 0.7 + Math.random() * 1.5
+    });
+  }
+
+  // Стебель розы
+  for (let i = 0; i < 150; i++) {
+    const t = i / 150;
+
+    particles.push({
+      x: cx + Math.sin(t * 3) * scale * 0.07,
+      y: cy + scale * 0.85 + t * scale * 0.75,
+      word: "ТЫ ♡",
+      size: 7,
+      phase: Math.random() * 6.28,
+      speed: 1
+    });
+  }
+}
+
+function resizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  canvas.width = window.innerWidth * dpr;
+  canvas.height = window.innerHeight * dpr;
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  makeRose();
+}
+
+function draw(time) {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+
+  ctx.clearRect(0, 0, w, h);
+
+  const pulse = 1 + Math.sin(time * 0.0015) * 0.025;
+
+  particles.forEach((p, i) => {
+    const twinkle =
+      0.45 + 0.55 * Math.sin(time * 0.002 * p.speed + p.phase);
+
+    const x = w / 2 + (p.x - canvas.width / 2 *
+      (window.devicePixelRatio || 1)) * pulse;
+
+    const y = p.y * pulse;
+
+    ctx.font = `bold ${p.size}px Arial`;
+    ctx.textAlign = "center";
+
+    ctx.shadowBlur = 9 * twinkle;
+    ctx.shadowColor = "#ff168a";
+
+    ctx.fillStyle = i % 4 === 0
+      ? `rgba(255,230,245,${twinkle})`
+      : `rgba(255,65,155,${twinkle})`;
+
+    ctx.fillText(p.word, x, y);
+  });
+
+  ctx.shadowBlur = 0;
+  animationId = requestAnimationFrame(draw);
+}
+
+function openRose() {
+  screen.classList.add("active");
+
+  if (!started) {
+    resizeCanvas();
+    started = true;
+  }
+
+  cancelAnimationFrame(animationId);
+  animationId = requestAnimationFrame(draw);
+}
+
+function closeRose() {
+  screen.classList.remove("active");
+  cancelAnimationFrame(animationId);
+}
+
+window.addEventListener("resize", () => {
+  if (screen.classList.contains("active")) {
+    resizeCanvas();
+  }
+});
 </script>
+
 </body>
 </html>
+
