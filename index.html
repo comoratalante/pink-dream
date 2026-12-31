@@ -377,6 +377,40 @@ h1 em{font-style:italic;font-weight:500}
 }
 .btn-close:active{transform:scale(.92)}
 
+/* ---- новогодняя ёлка ---- */
+.btn-tree{display:block;width:100%;margin-top:12px}
+
+#treeScreen{
+  position:fixed;inset:0;
+  z-index:20;
+  background:
+    radial-gradient(ellipse 100% 70% at 50% 62%,rgba(46,230,107,.10),transparent 62%),
+    radial-gradient(ellipse 90% 55% at 50% 0%,rgba(70,130,200,.12),transparent 70%),
+    linear-gradient(180deg,#060d1a 0%,#08161f 55%,#0a1c14 100%);
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .55s ease,visibility .55s;
+  overflow:hidden;
+}
+#treeScreen.active{opacity:1;visibility:visible}
+
+#treeCanvas{
+  position:absolute;inset:0;
+  width:100%;height:100%;
+  display:block;
+}
+
+.tree-hint{
+  position:absolute;
+  bottom:calc(3% + env(safe-area-inset-bottom));
+  width:100%;
+  font-size:11px;
+  color:#8e5f77;
+  pointer-events:none;
+  opacity:0;
+}
+#treeScreen.active .tree-hint{animation:moodIn 1.4s 7.8s ease forwards}
+
 /* ---- письмо ---- */
 
 #letterModal,#secretModal{
@@ -505,67 +539,6 @@ h1 em{font-style:italic;font-weight:500}
   line-height:1.4;
   color:#b0487d;
 }
-
-/* ---- купоны-обещания ---- */
-
-.coupons{
-  margin:16px auto 0;
-  width:100%;
-  max-width:430px;
-  padding:20px 18px;
-  border-radius:24px;
-  background:rgba(255,255,255,.5);
-  border:1px solid rgba(255,255,255,.85);
-  box-shadow:0 14px 34px rgba(200,125,157,.16);
-  backdrop-filter:blur(12px);
-  -webkit-backdrop-filter:blur(12px);
-}
-.coupons h3{
-  margin:0 0 4px;
-  font-size:17px;
-  font-weight:700;
-  color:#96416b;
-}
-.coupons-hint{
-  margin:0 0 14px;
-  font-size:11.5px;
-  color:#bb84a0;
-}
-.coupon{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  padding:12px 14px;
-  border:1px dashed #e5a8c6;
-  border-radius:16px;
-  background:rgba(255,255,255,.6);
-  text-align:left;
-}
-.coupon + .coupon{margin-top:10px}
-.coupon-title{
-  font-size:13.5px;
-  font-weight:600;
-  line-height:1.35;
-  color:var(--rose-deep);
-}
-.coupon-btn{
-  flex-shrink:0;
-  border:0;
-  border-radius:12px;
-  padding:9px 12px;
-  background:linear-gradient(120deg,var(--rose-btn-a),var(--rose-btn-b));
-  color:#fff;
-  font-family:var(--sans);
-  font-size:12px;
-  font-weight:700;
-  cursor:pointer;
-  transition:transform .18s cubic-bezier(.16,1,.3,1);
-}
-.coupon-btn:active{transform:scale(.95)}
-.coupon.used{opacity:.65;border-style:solid;background:rgba(255,255,255,.35)}
-.coupon.used .coupon-title{text-decoration:line-through;text-decoration-color:#d98fb4}
-.coupon.used .coupon-btn{background:#e9c3d6;color:#8c4f6d;cursor:default}
 
 /* ---- наши песни ---- */
 
@@ -741,7 +714,7 @@ h1 em{font-style:italic;font-weight:500}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   #petals{display:none}
-  .mood-title,.mood-bottom,.mood-hint,.mood-counter{opacity:1}
+  .mood-title,.mood-bottom,.mood-hint,.mood-counter,.tree-hint{opacity:1}
 }
 </style>
 </head>
@@ -772,6 +745,8 @@ h1 em{font-style:italic;font-weight:500}
       <button class="btn-soft" id="hugBtn" onclick="sendHug(this)">Обнимашки 🤗</button>
     </div>
 
+    <button class="btn-soft btn-tree" onclick="openTree()">Новогодняя ёлка 🎄</button>
+
     <p class="compliment" id="compliment" hidden></p>
 
     <p class="welcome">Добро пожаловать, ты! 🎀🌸</p>
@@ -786,23 +761,6 @@ h1 em{font-style:italic;font-weight:500}
     💌 Письмо для тебя
     <small>нажми, чтобы прочитать</small>
   </button>
-
-  <section class="coupons rise" style="animation-delay:.46s">
-    <h3>Купоны-обещания 🎟</h3>
-    <p class="coupons-hint">действуют бессрочно · нажми и покажи мне ♡</p>
-    <div class="coupon">
-      <span class="coupon-title">Кино-вечер по твоему выбору 🎬</span>
-      <button class="coupon-btn" onclick="useCoupon(0,this)">Использовать</button>
-    </div>
-    <div class="coupon">
-      <span class="coupon-title">Обнимашки по требованию 🤗</span>
-      <button class="coupon-btn" onclick="useCoupon(1,this)">Использовать</button>
-    </div>
-    <div class="coupon">
-      <span class="coupon-title">Завтрак в постель 🥐</span>
-      <button class="coupon-btn" onclick="useCoupon(2,this)">Использовать</button>
-    </div>
-  </section>
 
   <section class="music rise" style="animation-delay:.5s">
     <h3>Наши песни 🎧</h3>
@@ -839,6 +797,12 @@ h1 em{font-style:italic;font-weight:500}
   <div class="mood-counter" id="moodCounter">Здесь будет счётчик твоих I love you ♡</div>
   <div class="mood-bottom">i love you ♡</div>
   <div class="mood-hint">коснись сердца ♡</div>
+</div>
+
+<div id="treeScreen" aria-hidden="true">
+  <canvas id="treeCanvas"></canvas>
+  <button class="btn-close" onclick="closeTree()" aria-label="Закрыть">×</button>
+  <div class="tree-hint">коснись ёлки ♡</div>
 </div>
 
 <div id="letterModal" aria-hidden="true" onclick="if(event.target===this)closeLetter()">
@@ -916,30 +880,6 @@ const dailyNotes = [
 const nowDate = new Date();
 const dayOfYear = Math.floor((nowDate - new Date(nowDate.getFullYear(), 0, 0)) / 864e5);
 document.getElementById('dailyNote').textContent = dailyNotes[dayOfYear % dailyNotes.length];
-
-/* купоны-обещания */
-let couponsUsed = [false, false, false];
-try {
-  const saved = JSON.parse(localStorage.getItem('love_coupons') || '[]');
-  if (Array.isArray(saved)) couponsUsed = couponsUsed.map((v, i) => !!saved[i]);
-} catch (e) {}
-function renderCoupons() {
-  document.querySelectorAll('.coupon').forEach((c, i) => {
-    const btn = c.querySelector('.coupon-btn');
-    c.classList.toggle('used', couponsUsed[i]);
-    btn.disabled = couponsUsed[i];
-    btn.textContent = couponsUsed[i] ? 'Исполнено ♡' : 'Использовать';
-  });
-}
-function useCoupon(i, btn) {
-  if (couponsUsed[i]) return;
-  couponsUsed[i] = true;
-  try { localStorage.setItem('love_coupons', JSON.stringify(couponsUsed)); } catch (e) {}
-  renderCoupons();
-  haptic('success');
-  showToast('Купон принят! Покажи мне его — и я исполню ♡');
-}
-renderCoupons();
 
 /* лепестки на фоне */
 if (!reduced) {
@@ -1343,12 +1283,20 @@ window.addEventListener('resize', () => {
     buildHeart();
     if (reduced) drawFrame(performance.now());
   }
+  if (treeScreen.classList.contains('active')) {
+    buildTree();
+    if (reduced) drawTreeFrame(treeOpenedAt + 9000);
+  }
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (!moodScreen.classList.contains('active')) return;
-  if (document.hidden) cancelAnimationFrame(rafId);
-  else if (!reduced) rafId = requestAnimationFrame(drawFrame);
+  if (document.hidden) {
+    cancelAnimationFrame(rafId);
+    cancelAnimationFrame(treeRaf);
+    return;
+  }
+  if (moodScreen.classList.contains('active') && !reduced) rafId = requestAnimationFrame(drawFrame);
+  if (treeScreen.classList.contains('active') && !reduced) treeRaf = requestAnimationFrame(drawTreeFrame);
 });
 
 /* ---- наши песни ---- */
@@ -1479,11 +1427,717 @@ function updateMediaSession() {
 }
 renderPlayer();
 
+/* ---- новогодняя ёлка ---- */
+const treeScreen = document.getElementById('treeScreen');
+const treeCanvas = document.getElementById('treeCanvas');
+const tctx = treeCanvas.getContext('2d');
+
+let treeParticles = [];
+let treeSparks = [];
+let garland = [];
+let ornaments = [];
+let treeGifts = [];
+let ambient = [];
+let bgStars = [];
+let snow = [];
+let treeRaf = 0;
+let treeOpenedAt = 0;
+let garlandFlash = 0;
+let TW = 0, TH = 0, TCX = 0, TSC = 1, TTOP = 0, TBOT = 0;
+
+const treePalette = [
+  { c: '#2ee66b', w: 4 },
+  { c: '#7dffab', w: 2 },
+  { c: '#eafff2', w: 2 },
+  { c: '#12b850', w: 2 }
+];
+const treeBag = [];
+treePalette.forEach((p, i) => { for (let k = 0; k < p.w; k++) treeBag.push(i); });
+
+const treeSpriteCache = new Map();
+function treeSprite(size, colorIdx) {
+  const key = size + ':' + colorIdx;
+  let s = treeSpriteCache.get(key);
+  if (s) return s;
+  const color = treePalette[colorIdx].c;
+  const font = '700 ' + size + 'px Manrope, Arial, sans-serif';
+  const meas = document.createElement('canvas').getContext('2d');
+  meas.font = font;
+  const tw = meas.measureText('I love you').width;
+  const pad = Math.ceil(size * 1.4);
+  const cv = document.createElement('canvas');
+  cv.width = Math.ceil(tw + pad * 2);
+  cv.height = Math.ceil(size * 1.6 + pad * 2);
+  const c = cv.getContext('2d');
+  c.font = font;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.shadowColor = '#17e05f';
+  c.shadowBlur = size * 0.9;
+  c.fillStyle = color;
+  c.fillText('I love you', cv.width / 2, cv.height / 2);
+  s = { cv, w: cv.width, h: cv.height };
+  treeSpriteCache.set(key, s);
+  return s;
+}
+
+const dotCache = new Map();
+function dotSprite(color) {
+  let d = dotCache.get(color);
+  if (d) return d;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 32;
+  const c = cv.getContext('2d');
+  const g = c.createRadialGradient(16, 16, 0, 16, 16, 16);
+  g.addColorStop(0, '#ffffff');
+  g.addColorStop(0.25, color);
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = g;
+  c.fillRect(0, 0, 32, 32);
+  dotCache.set(color, cv);
+  return cv;
+}
+
+const TREE_TIERS = 6;
+function tierShape(i) {
+  const y0 = i * 4.4, y1 = y0 + 6.4;
+  return { y0, y1, wTop: 1.1 + i * 1.55, wBot: 2.6 + i * 1.85 };
+}
+function treeWidth(uy) {
+  let w = 0.8;
+  for (let i = 0; i < TREE_TIERS; i++) {
+    const s = tierShape(i);
+    if (uy >= s.y0 && uy <= s.y1) {
+      const v = (uy - s.y0) / (s.y1 - s.y0);
+      w = Math.max(w, s.wTop + (s.wBot - s.wTop) * v);
+    }
+  }
+  return w;
+}
+function spiralPoint(s) {
+  const uy = 28.6 - s * 27.8;
+  const w = treeWidth(uy) + 0.5;
+  const ang = s * 3.4 * Math.PI * 2 + 0.7;
+  return { x: Math.sin(ang) * w, z: Math.cos(ang) * w, y: uy };
+}
+function pushGarland(pt) {
+  garland.push({
+    x: pt.x + (Math.random() - 0.5) * 0.16,
+    z: pt.z + (Math.random() - 0.5) * 0.16,
+    y: pt.y + (Math.random() - 0.5) * 0.16,
+    phase: Math.random() * Math.PI * 2,
+    r: 0.9 + Math.random() * 1.3
+  });
+}
+
+/* ---- игрушки на ёлке ---- */
+const ORN_TYPES = ['ball', 'ball', 'ball', 'star', 'snow', 'candy', 'heart'];
+const ornCache = new Map();
+function ornSprite(type, variant, px) {
+  const key = type + ':' + variant + ':' + px;
+  let s = ornCache.get(key);
+  if (s) return s;
+  const S = Math.ceil(px * 2.6);
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = S;
+  const c = cv.getContext('2d');
+  const cx = S / 2, cy = S / 2, r = px / 2;
+  const TAU = Math.PI * 2;
+  if (type === 'ball') {
+    const cols = [
+      ['#ffd3e6', '#ff6fae', '#c2266e'],
+      ['#ffe9f2', '#ff9cc6', '#d1568c'],
+      ['#ffc0d8', '#f0438c', '#a81b58'],
+      ['#fff6d8', '#ffd76e', '#c99a2e']
+    ][variant % 4];
+    c.shadowColor = cols[1];
+    c.shadowBlur = r * 0.7;
+    const g = c.createRadialGradient(cx - r * 0.35, cy - r * 0.3, r * 0.15, cx, cy + r * 0.12, r);
+    g.addColorStop(0, cols[0]);
+    g.addColorStop(0.55, cols[1]);
+    g.addColorStop(1, cols[2]);
+    c.fillStyle = g;
+    c.beginPath();
+    c.arc(cx, cy + r * 0.12, r, 0, TAU);
+    c.fill();
+    c.shadowBlur = 0;
+    c.fillStyle = '#e8b64c';
+    c.fillRect(cx - r * 0.22, cy - r * 1.12, r * 0.44, r * 0.3);
+    c.strokeStyle = '#e8b64c';
+    c.lineWidth = Math.max(1, r * 0.12);
+    c.beginPath();
+    c.arc(cx, cy - r * 1.2, r * 0.16, 0, TAU);
+    c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.85)';
+    c.beginPath();
+    c.ellipse(cx - r * 0.35, cy - r * 0.28, r * 0.22, r * 0.13, -0.6, 0, TAU);
+    c.fill();
+  } else if (type === 'star') {
+    const gold = variant % 2 === 0;
+    c.shadowColor = gold ? '#ffd76e' : '#ff8fc0';
+    c.shadowBlur = r * 0.8;
+    const g = c.createLinearGradient(cx, cy - r, cx, cy + r);
+    g.addColorStop(0, gold ? '#fff6d8' : '#ffd3e6');
+    g.addColorStop(1, gold ? '#ffc94d' : '#ff6fae');
+    c.fillStyle = g;
+    c.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 5;
+      const rr = i % 2 === 0 ? r : r * 0.45;
+      const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+      if (i) c.lineTo(x, y); else c.moveTo(x, y);
+    }
+    c.closePath();
+    c.fill();
+    c.shadowBlur = 0;
+    c.fillStyle = 'rgba(255,255,255,.9)';
+    c.beginPath();
+    c.arc(cx, cy, r * 0.16, 0, TAU);
+    c.fill();
+  } else if (type === 'snow') {
+    const pink = variant % 2 === 1;
+    c.strokeStyle = pink ? '#ffd3e6' : '#eaf7ff';
+    c.shadowColor = pink ? '#ff8fc0' : '#9fd8ff';
+    c.shadowBlur = r * 0.6;
+    c.lineWidth = Math.max(1, r * 0.14);
+    c.lineCap = 'round';
+    for (let k = 0; k < 6; k++) {
+      const a = k * Math.PI / 3;
+      const dx = Math.cos(a), dy = Math.sin(a);
+      c.beginPath();
+      c.moveTo(cx, cy);
+      c.lineTo(cx + dx * r, cy + dy * r);
+      c.stroke();
+      for (const q of [0.55, 0.78]) {
+        for (const sgn of [-1, 1]) {
+          const ba = a + sgn * 0.6;
+          c.beginPath();
+          c.moveTo(cx + dx * r * q, cy + dy * r * q);
+          c.lineTo(cx + dx * r * q + Math.cos(ba) * r * 0.26, cy + dy * r * q + Math.sin(ba) * r * 0.26);
+          c.stroke();
+        }
+      }
+    }
+    c.shadowBlur = 0;
+    c.fillStyle = '#ffffff';
+    c.beginPath();
+    c.arc(cx, cy, r * 0.16, 0, TAU);
+    c.fill();
+  } else if (type === 'candy') {
+    c.lineCap = 'round';
+    c.strokeStyle = '#ffffff';
+    c.lineWidth = r * 0.3;
+    c.beginPath();
+    c.moveTo(cx - r * 0.3, cy + r);
+    c.lineTo(cx - r * 0.3, cy - r * 0.3);
+    c.arc(cx + r * 0.05, cy - r * 0.3, r * 0.35, Math.PI, 0, false);
+    c.lineTo(cx + r * 0.4, cy + r * 0.1);
+    c.stroke();
+    c.globalCompositeOperation = 'source-atop';
+    c.strokeStyle = '#ff5c9d';
+    c.lineWidth = r * 0.16;
+    c.save();
+    c.translate(cx, cy);
+    c.rotate(-0.5);
+    for (let x = -S; x < S; x += r * 0.5) {
+      c.beginPath();
+      c.moveTo(x, -S);
+      c.lineTo(x, S);
+      c.stroke();
+    }
+    c.restore();
+    c.globalCompositeOperation = 'source-over';
+  } else if (type === 'heart') {
+    const deep = variant % 2 === 1;
+    c.shadowColor = '#ff8fc0';
+    c.shadowBlur = r * 0.6;
+    const g = c.createLinearGradient(cx, cy - r, cx, cy + r);
+    g.addColorStop(0, deep ? '#ff9cc6' : '#ffd3e6');
+    g.addColorStop(1, deep ? '#f0438c' : '#ff6fae');
+    c.fillStyle = g;
+    c.beginPath();
+    c.moveTo(cx, cy + r * 0.9);
+    c.bezierCurveTo(cx - r * 1.3, cy + r * 0.1, cx - r * 0.7, cy - r * 0.9, cx, cy - r * 0.35);
+    c.bezierCurveTo(cx + r * 0.7, cy - r * 0.9, cx + r * 1.3, cy + r * 0.1, cx, cy + r * 0.9);
+    c.fill();
+    c.shadowBlur = 0;
+    c.strokeStyle = 'rgba(255,255,255,.9)';
+    c.lineWidth = Math.max(1, r * 0.12);
+    c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.9)';
+    for (const d of [[-0.3, -0.25], [0.3, -0.25], [0, 0.15]]) {
+      c.beginPath();
+      c.arc(cx + d[0] * r, cy + d[1] * r, r * 0.09, 0, TAU);
+      c.fill();
+    }
+  } else {
+    const deep = variant % 2 === 1;
+    c.shadowColor = '#ff8fc0';
+    c.shadowBlur = r * 0.5;
+    const g = c.createLinearGradient(cx, cy - r, cx, cy + r);
+    g.addColorStop(0, deep ? '#ff9cc6' : '#ffb1cf');
+    g.addColorStop(1, deep ? '#e03a80' : '#ff6fae');
+    c.fillStyle = g;
+    c.fillRect(cx - r * 0.8, cy - r * 0.45, r * 1.6, r * 1.25);
+    c.fillStyle = deep ? '#f06292' : '#ff8fc0';
+    c.fillRect(cx - r * 0.95, cy - r * 0.75, r * 1.9, r * 0.32);
+    c.shadowBlur = 0;
+    c.fillStyle = '#ffd76e';
+    c.fillRect(cx - r * 0.12, cy - r * 0.75, r * 0.24, r * 1.55);
+    c.strokeStyle = '#ffd76e';
+    c.lineWidth = Math.max(1, r * 0.14);
+    c.beginPath();
+    c.ellipse(cx - r * 0.3, cy - r * 0.95, r * 0.26, r * 0.16, -0.4, 0, TAU);
+    c.stroke();
+    c.beginPath();
+    c.ellipse(cx + r * 0.3, cy - r * 0.95, r * 0.26, r * 0.16, 0.4, 0, TAU);
+    c.stroke();
+  }
+  s = { cv, w: S, h: S };
+  ornCache.set(key, s);
+  return s;
+}
+
+function drawOrnaments(now, side, rot) {
+  const t = now - treeOpenedAt;
+  const flash = garlandFlash ? Math.max(0, 1 - (now - garlandFlash) / 700) : 0;
+  const cr = Math.cos(rot), sr = Math.sin(rot);
+  for (const o of ornaments) {
+    const x3 = o.ux * cr + o.uz * sr;
+    const z3 = -o.ux * sr + o.uz * cr;
+    if ((z3 < 0 ? -1 : 1) !== side) continue;
+    const k = reduced ? 1 : Math.min(1, Math.max(0, (t - 2600 - o.tier * 230) / 950));
+    if (k <= 0) continue;
+    const e = 1 - Math.pow(1 - k, 3);
+    const persp = 60 / (60 - z3);
+    const x = TCX + x3 * TSC * persp;
+    const y = TTOP + o.uy * TSC;
+    const twk = reduced ? 0.85 : 0.7 + 0.3 * Math.sin(now * 0.002 + o.phase);
+    const a = (side < 0 ? 0.35 : 0.95) * twk * e + flash * 0.2;
+    const scale = (TSC / 15) * persp * (0.6 + 0.4 * e);
+    const s = ornSprite(o.type, o.variant, Math.round(o.size));
+    const sway = reduced ? 0 : Math.sin(now * 0.0012 + o.phase) * 0.09;
+    tctx.save();
+    tctx.globalAlpha = Math.min(1, a);
+    tctx.translate(x, y);
+    tctx.rotate(sway);
+    tctx.drawImage(s.cv, -s.w * scale / 2, -s.h * scale / 2, s.w * scale, s.h * scale);
+    tctx.restore();
+  }
+}
+
+function drawGifts(now) {
+  const t = now - treeOpenedAt;
+  const k = reduced ? 1 : Math.min(1, Math.max(0, (t - 3200) / 900));
+  if (k <= 0) return;
+  const e = 1 - Math.pow(1 - k, 3);
+  for (const g of treeGifts) {
+    const s = ornSprite('gift', g.variant, Math.round(g.size * (TSC / 15)));
+    const y = g.y + (1 - e) * 20;
+    tctx.globalAlpha = 0.95 * e;
+    tctx.drawImage(s.cv, g.x - s.w / 2, y - s.h / 2, s.w, s.h);
+  }
+  tctx.globalAlpha = 1;
+}
+
+function addTreeHeart(kind) {
+  const t = Math.random() * Math.PI * 2;
+  const k = kind === 'edge' ? 1 : 0.15 + 0.8 * Math.sqrt(Math.random());
+  const p = heartPoint(t);
+  treeParticles.push({
+    role: 'heart',
+    hx: p.x * k + (Math.random() - 0.5) * 0.7,
+    hy: p.y * k + (Math.random() - 0.5) * 0.7,
+    sx: Math.random() * TW, sy: Math.random() * TH,
+    size: kind === 'edge' ? 6 + Math.round(Math.random() * 3) : 4 + Math.round(Math.random() * 3),
+    ci: bag[Math.floor(Math.random() * bag.length)],
+    phase: Math.random() * Math.PI * 2,
+    speed: 0.6 + Math.random() * 1.6,
+    base: kind === 'edge' ? 0.9 : 0.62
+  });
+}
+
+function buildTree() {
+  treeParticles = [];
+  garland = [];
+  treeSparks = [];
+  ambient = [];
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  TW = window.innerWidth;
+  TH = window.innerHeight;
+  treeCanvas.width = TW * dpr;
+  treeCanvas.height = TH * dpr;
+  tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  TCX = TW / 2;
+  TSC = Math.min(TH * 0.62 / 30, TW * 0.9 / 23);
+  TBOT = TH * 0.82;
+  TTOP = TBOT - 30 * TSC;
+
+  bgStars = [];
+  for (let i = 0; i < 70; i++) {
+    bgStars.push({
+      x: Math.random() * TW,
+      y: Math.random() * TH * 0.75,
+      r: 0.6 + Math.random() * 1.4,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.5 + Math.random() * 1.5
+    });
+  }
+  snow = [];
+  for (let i = 0; i < 60; i++) {
+    snow.push({
+      x: Math.random() * TW,
+      y: Math.random() * TH,
+      r: 0.8 + Math.random() * 1.6,
+      vy: 12 + Math.random() * 22,
+      sway: 6 + Math.random() * 12,
+      phase: Math.random() * Math.PI * 2,
+      front: Math.random() < 0.5,
+      a: 0.2 + Math.random() * 0.3
+    });
+  }
+
+  for (let i = 0; i < 110; i++) addTreeHeart('edge');
+  for (let i = 0; i < 150; i++) addTreeHeart('fill');
+
+  for (let i = 0; i < TREE_TIERS; i++) {
+    const s = tierShape(i);
+    const count = 120 + i * 36;
+    for (let n = 0; n < count; n++) {
+      const r = Math.random();
+      const th = Math.random() * Math.PI * 2;
+      let rad, uy;
+      if (r < 0.3) {
+        const v = Math.random();
+        uy = s.y0 + (s.y1 - s.y0) * v;
+        rad = s.wTop + (s.wBot - s.wTop) * v;
+      } else if (r < 0.44) {
+        rad = s.wBot * (0.92 + Math.random() * 0.08);
+        uy = s.y1 - 0.9 * (0.5 + 0.5 * Math.sin(th * 5 + i * 2.1)) - Math.random() * 0.4;
+      } else {
+        const v = Math.random();
+        uy = s.y0 + (s.y1 - s.y0) * v;
+        const w = s.wTop + (s.wBot - s.wTop) * v;
+        rad = w * Math.pow(Math.random(), 0.6);
+        const edge = s.y1 - 0.9 * (0.5 + 0.5 * Math.sin(th * 5 + i * 2.1));
+        if (uy > edge) uy = edge - Math.random() * 0.5;
+      }
+      treeParticles.push({
+        role: 'leaf', tier: i,
+        ux: Math.cos(th) * rad, uz: Math.sin(th) * rad, uy,
+        sa: Math.random() * Math.PI * 2,
+        sr: (13 + Math.random() * 9) * TSC * 0.5,
+        size: 5 + Math.round(Math.random() * 4),
+        ci: treeBag[Math.floor(Math.random() * treeBag.length)],
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.6 + Math.random() * 1.6,
+        base: 0.5 + Math.random() * 0.3
+      });
+    }
+  }
+
+  ornaments = [];
+  for (let i = 0; i < TREE_TIERS; i++) {
+    const s = tierShape(i);
+    const count = 5 + i;
+    for (let n = 0; n < count; n++) {
+      const v = 0.25 + 0.7 * Math.random();
+      const uy = s.y0 + (s.y1 - s.y0) * v;
+      const w = s.wTop + (s.wBot - s.wTop) * v;
+      const th = Math.random() * Math.PI * 2;
+      const rad = w * (0.8 + Math.random() * 0.25);
+      const type = ORN_TYPES[Math.floor(Math.random() * ORN_TYPES.length)];
+      ornaments.push({
+        type, tier: i,
+        variant: Math.floor(Math.random() * 4),
+        ux: Math.cos(th) * rad, uz: Math.sin(th) * rad, uy,
+        size: 18 + Math.random() * 12,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+  }
+  treeGifts = [];
+  for (let i = 0; i < 6; i++) {
+    treeGifts.push({
+      x: TCX + (i - 2.5) * TSC * 2.4 + (Math.random() - 0.5) * TSC,
+      y: TBOT + TSC * (0.8 + Math.random() * 1.2),
+      size: 20 + Math.random() * 14,
+      variant: i % 2
+    });
+  }
+}
+
+function drawGarland(now, side, rot) {
+  const dot = dotSprite('#ffd76e');
+  const flash = garlandFlash ? Math.max(0, 1 - (now - garlandFlash) / 700) : 0;
+  const cr = Math.cos(rot), sr = Math.sin(rot);
+  for (const g of garland) {
+    const x3 = g.x * cr + g.z * sr;
+    const z3 = -g.x * sr + g.z * cr;
+    if ((z3 < 0 ? -1 : 1) !== side) continue;
+    const persp = 60 / (60 - z3);
+    const gx = TCX + x3 * TSC * persp;
+    const gy = TTOP + g.y * TSC;
+    const twk = reduced ? 0.8 : 0.5 + 0.5 * Math.sin(now * 0.003 + g.phase);
+    const a = (0.3 + 0.7 * twk) * (side < 0 ? 0.4 : 0.95) + flash * 0.4;
+    const r = g.r * 4 * (TSC / 15) * persp;
+    tctx.globalAlpha = Math.min(1, a);
+    tctx.drawImage(dot, gx - r, gy - r, r * 2, r * 2);
+  }
+}
+
+function starPath(R, rin, rot) {
+  const tip = i => {
+    const a = rot - Math.PI / 2 + i * Math.PI / 2;
+    return [Math.cos(a) * R, Math.sin(a) * R];
+  };
+  const [x0, y0] = tip(0);
+  tctx.beginPath();
+  tctx.moveTo(x0, y0);
+  for (let i = 0; i < 4; i++) {
+    const am = rot - Math.PI / 2 + i * Math.PI / 2 + Math.PI / 4;
+    const [nx, ny] = tip(i + 1);
+    tctx.quadraticCurveTo(Math.cos(am) * rin, Math.sin(am) * rin, nx, ny);
+  }
+  tctx.closePath();
+}
+
+function drawTopperStar(x, y, now, k) {
+  if (k <= 0) return;
+  const pulse = reduced ? 1 : 1 + 0.05 * Math.sin(now * 0.0022);
+  const R = 22 * (TSC / 15) * pulse * k;
+  const glow = dotSprite('#ffd76e');
+  const gr = R * 3.2;
+  tctx.globalAlpha = 0.55 * Math.min(1, k);
+  tctx.drawImage(glow, x - gr, y - gr, gr * 2, gr * 2);
+  tctx.save();
+  tctx.translate(x, y);
+  tctx.shadowColor = '#ffcf5e';
+  tctx.shadowBlur = 22 * Math.min(1, k);
+  tctx.fillStyle = '#fff6d8';
+  tctx.globalAlpha = Math.min(1, k);
+  starPath(R, R * 0.16, 0);
+  tctx.fill();
+  tctx.fillStyle = '#ffe9a8';
+  tctx.globalAlpha = 0.9 * Math.min(1, k);
+  starPath(R * 0.55, R * 0.12, Math.PI / 4 + (reduced ? 0 : now * 0.0003));
+  tctx.fill();
+  tctx.shadowBlur = 0;
+  tctx.fillStyle = '#ffffff';
+  tctx.globalAlpha = Math.min(1, k);
+  tctx.beginPath();
+  tctx.arc(0, 0, R * 0.14, 0, Math.PI * 2);
+  tctx.fill();
+  tctx.restore();
+}
+
+function drawSnow(now, front) {
+  const dot = dotSprite('#ffffff');
+  const dt = 1 / 60;
+  for (const f of snow) {
+    if (f.front !== front) continue;
+    if (!reduced) {
+      f.y += f.vy * dt;
+      f.x += Math.sin(now * 0.001 + f.phase) * f.sway * dt;
+      if (f.y > TH + 4) { f.y = -4; f.x = Math.random() * TW; }
+      if (f.x > TW + 4) f.x = -4;
+      else if (f.x < -4) f.x = TW + 4;
+    }
+    const r = f.r * 2.5;
+    tctx.globalAlpha = f.a;
+    tctx.drawImage(dot, f.x - r, f.y - r, r * 2, r * 2);
+  }
+}
+
+function drawTreeFrame(now) {
+  const t = now - treeOpenedAt;
+  tctx.clearRect(0, 0, TW, TH);
+  const hs = TSC * 0.5;
+  const introY = TH * 0.44;
+  const topY = TTOP - 1.8 * TSC;
+  const rise = Math.min(1, Math.max(0, (t - 2100) / 1000));
+  const re = rise < 0.5 ? 2 * rise * rise : 1 - Math.pow(-2 * rise + 2, 2) / 2;
+  const hcy = introY + (topY - introY) * re;
+  const hsc = hs * (1 - 0.66 * re);
+  const enter = reduced ? 1 : Math.min(1, t / 1400);
+  const ee = 1 - Math.pow(1 - enter, 3);
+  const beat = reduced ? 1 : 1 + (beatScale(now) - 1) * (0.4 + 0.6 * re);
+  const rot = reduced ? 0.6 : t * 0.0005;
+  const cr = Math.cos(rot), sr = Math.sin(rot);
+  const ignite = reduced ? 1 : Math.min(1, Math.max(0, (t - 6900) / 900));
+  const heartVis = 1 - ignite;
+
+  const starDot = dotSprite('#cfe8ff');
+  for (const s of bgStars) {
+    const twk = reduced ? 0.7 : 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(now * 0.0015 * s.speed + s.phase));
+    const r = s.r * 3;
+    tctx.globalAlpha = twk * 0.8;
+    tctx.drawImage(starDot, s.x - r, s.y - r, r * 2, r * 2);
+  }
+  const ground = dotSprite('#7dffb0');
+  const gw = TSC * 26, gh = TSC * 7;
+  tctx.globalAlpha = 0.1;
+  tctx.drawImage(ground, TCX - gw / 2, TBOT - gh / 2 + TSC * 2, gw, gh);
+  drawSnow(now, false);
+
+  const sp = Math.min(1, Math.max(0, (t - 4600) / 2300));
+  if ((reduced || t > 6950) && !garland.length) {
+    for (let j = 0; j <= 260; j++) pushGarland(spiralPoint(j / 260));
+  } else if (!reduced && t >= 4600 && t <= 6950 && garland.length < 900) {
+    for (let j = 0; j < 3; j++) pushGarland(spiralPoint(Math.max(0, sp - j * 0.004)));
+  }
+
+  drawGarland(now, -1, rot);
+  drawOrnaments(now, -1, rot);
+
+  for (const p of treeParticles) {
+    if (p.role !== 'leaf') continue;
+    const k = reduced ? 1 : Math.min(1, Math.max(0, (t - 2400 - p.tier * 230) / 950));
+    const e = 1 - Math.pow(1 - k, 3);
+    const ang = p.sa + (reduced ? 0 : t * 0.00045 * p.speed);
+    const sx = TCX + Math.cos(ang) * p.sr;
+    const sy = introY + Math.sin(ang) * p.sr * 0.75;
+    const x3 = p.ux * cr + p.uz * sr;
+    const z3 = -p.ux * sr + p.uz * cr;
+    const persp = 60 / (60 - z3);
+    const tx = TCX + x3 * TSC * persp;
+    const ty = TTOP + p.uy * TSC;
+    const x = sx + (tx - sx) * e;
+    const y = sy + (ty - sy) * e;
+    const dn = Math.min(1, Math.max(0, (z3 / 12 + 1) / 2));
+    const tw = reduced ? 0.85 : 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(now * 0.002 * p.speed + p.phase));
+    const s = treeSprite(p.size, p.ci);
+    tctx.globalAlpha = Math.min(1, p.base * tw * (0.3 + 0.7 * e) * (0.5 + 0.5 * dn));
+    const pw = s.w * persp, ph = s.h * persp;
+    tctx.drawImage(s.cv, x - pw / 2, y - ph / 2, pw, ph);
+    p.px = x;
+    p.py = y;
+  }
+
+  const hk = hsc / hs;
+  for (const p of treeParticles) {
+    if (p.role !== 'heart' || heartVis <= 0) continue;
+    const x = TCX + p.hx * hsc * beat;
+    const y = hcy + p.hy * hsc * beat;
+    const px = p.sx + (x - p.sx) * ee;
+    const py = p.sy + (y - p.sy) * ee;
+    const tw = reduced ? 0.9 : 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(now * 0.002 * p.speed + p.phase));
+    const s = sprite(p.size, p.ci);
+    tctx.globalAlpha = Math.min(1, p.base * tw * (0.35 + 0.65 * ee) * heartVis);
+    tctx.drawImage(s.cv, px - s.w * hk / 2, py - s.h * hk / 2, s.w * hk, s.h * hk);
+  }
+
+  drawGarland(now, 1, rot);
+  drawOrnaments(now, 1, rot);
+  drawGifts(now);
+
+  if (!reduced && t >= 4600 && t <= 6900) {
+    const pt = spiralPoint(sp);
+    const x3 = pt.x * cr + pt.z * sr;
+    const z3 = -pt.x * sr + pt.z * cr;
+    const persp = 60 / (60 - z3);
+    const gx = TCX + x3 * TSC * persp;
+    const gy = TTOP + pt.y * TSC;
+    const r = (z3 > 0 ? 10 : 6) * (TSC / 15) * persp;
+    tctx.globalAlpha = z3 > 0 ? 1 : 0.55;
+    tctx.drawImage(dotSprite('#ffd76e'), gx - r, gy - r, r * 2, r * 2);
+  }
+
+  const ik = 1 + 2.70158 * Math.pow(ignite - 1, 3) + 1.70158 * Math.pow(ignite - 1, 2);
+  drawTopperStar(TCX, topY, now, Math.max(0, ik));
+  drawSnow(now, true);
+
+  if (!reduced && t > 7800 && ambient.length < 50 && Math.random() < 0.15) {
+    const p = treeParticles[Math.floor(Math.random() * treeParticles.length)];
+    if (p.role === 'leaf' && p.px !== undefined) {
+      ambient.push({
+        x: p.px + (Math.random() - 0.5) * 30,
+        y: p.py + (Math.random() - 0.5) * 20,
+        vy: -(6 + Math.random() * 14),
+        life: 1.6, max: 1.6,
+        r: (1 + Math.random() * 1.6) * (TSC / 15)
+      });
+    }
+  }
+  if (ambient.length) {
+    ambient = ambient.filter(a => a.life > 0);
+    const dotP = dotSprite('#b8ffd9');
+    for (const a of ambient) {
+      a.life -= 1 / 60;
+      a.y += a.vy / 60;
+      const r = a.r * 3;
+      tctx.globalAlpha = Math.max(0, a.life / a.max) * 0.8;
+      tctx.drawImage(dotP, a.x - r, a.y - r, r * 2, r * 2);
+    }
+  }
+
+  if (treeSparks.length) {
+    const dt = 1 / 60;
+    treeSparks = treeSparks.filter(s => s.life > 0);
+    for (const s of treeSparks) {
+      s.life -= dt;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.vy += 120 * dt;
+      tctx.globalAlpha = Math.max(0, s.life / s.max);
+      tctx.font = '700 ' + s.size + 'px Manrope, Arial';
+      tctx.textAlign = 'center';
+      tctx.shadowColor = '#ff2f7e';
+      tctx.shadowBlur = 10;
+      tctx.fillStyle = s.color;
+      tctx.fillText(s.char, s.x, s.y);
+    }
+    tctx.shadowBlur = 0;
+  }
+
+  tctx.globalAlpha = 1;
+  if (!reduced) treeRaf = requestAnimationFrame(drawTreeFrame);
+}
+
+function openTree() {
+  treeScreen.classList.add('active');
+  treeScreen.setAttribute('aria-hidden', 'false');
+  haptic('success');
+  buildTree();
+  treeOpenedAt = performance.now();
+  cancelAnimationFrame(treeRaf);
+  if (reduced) drawTreeFrame(treeOpenedAt + 9000);
+  else treeRaf = requestAnimationFrame(drawTreeFrame);
+  syncBackButton();
+}
+
+function closeTree() {
+  treeScreen.classList.remove('active');
+  treeScreen.setAttribute('aria-hidden', 'true');
+  cancelAnimationFrame(treeRaf);
+  treeSparks = [];
+  syncBackButton();
+}
+
+treeCanvas.addEventListener('pointerdown', e => {
+  haptic('light');
+  garlandFlash = performance.now();
+  if (reduced) return;
+  const chars = ['♡', '✦', '♡', 'I love you'];
+  for (let i = 0; i < 20; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const v = 60 + Math.random() * 190;
+    treeSparks.push({
+      x: e.clientX, y: e.clientY,
+      vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60,
+      life: 0.9 + Math.random() * 0.7, max: 1.4,
+      size: 8 + Math.random() * 9,
+      char: chars[i % chars.length],
+      color: ['#ff5c9d', '#ffd3e6', '#ffd76e'][i % 3]
+    });
+  }
+});
+
 /* системная кнопка Назад в Telegram */
 function syncBackButton() {
   if (!tg || !tg.BackButton) return;
   try {
-    if (moodScreen.classList.contains('active') || letterModal.classList.contains('active') || secretModal.classList.contains('active')) tg.BackButton.show();
+    if (moodScreen.classList.contains('active') || treeScreen.classList.contains('active') || letterModal.classList.contains('active') || secretModal.classList.contains('active')) tg.BackButton.show();
     else tg.BackButton.hide();
   } catch (e) {}
 }
@@ -1492,6 +2146,7 @@ if (tg && tg.BackButton) {
     tg.BackButton.onClick(() => {
       if (secretModal.classList.contains('active')) closeSecret();
       else if (letterModal.classList.contains('active')) closeLetter();
+      else if (treeScreen.classList.contains('active')) closeTree();
       else if (moodScreen.classList.contains('active')) closeMood();
     });
   } catch (e) {}
@@ -1500,6 +2155,7 @@ document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (secretModal.classList.contains('active')) closeSecret();
   else if (letterModal.classList.contains('active')) closeLetter();
+  else if (treeScreen.classList.contains('active')) closeTree();
   else if (moodScreen.classList.contains('active')) closeMood();
 });
 </script>
